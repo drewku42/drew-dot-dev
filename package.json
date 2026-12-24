@@ -4,7 +4,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "preview": "python3 -m http.server 3001 --directory out"
+    "preview": "python3 -m http.server 3001 --directory out",
+    "audit:site": "node scripts/audit.mjs",
+    "check": "npm run build && npm run audit:site"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
