@@ -90,17 +90,29 @@
 }
 
 .emptyHint {
-  margin-top: 7px;
-  font-size: 0.85rem;
+  margin-top: 8px;
+  font-size: 0.88rem;
   color: var(--ink-2);
-  line-height: 1.5;
+  line-height: 2;
 }
 
-.emptyHint a {
+.inlineLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 6px;
+  margin: -6px -2px;
   color: #ffffff;
   text-decoration: underline;
-  text-decoration-color: rgba(255, 255, 255, 0.4);
-  text-underline-offset: 3px;
+  text-decoration-color: rgba(255, 255, 255, 0.5);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .inlineLink:hover {
+    text-decoration-color: #ffffff;
+  }
 }
 
 .list {

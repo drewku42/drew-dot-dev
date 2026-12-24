@@ -7,6 +7,18 @@ import s from "./CityBackdrop.module.css";
 
 const INTERVAL_MS = 9000;
 
+interface NetworkInformation {
+  saveData?: boolean;
+  effectiveType?: string;
+}
+
+function shouldConserveData(): boolean {
+  if (typeof navigator === "undefined") return false;
+  const conn = (navigator as Navigator & { connection?: NetworkInformation }).connection;
+  if (!conn) return false;
+  return Boolean(conn.saveData || conn.effectiveType === "2g" || conn.effectiveType === "slow-2g");
+}
+
 function ChevronLeftIcon() {
   return (
     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={s.chevron}>
@@ -31,8 +43,13 @@ export function CityBackdrop() {
   const [instant, setInstant] = useState(false);
   const [paused, setPaused] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [saveData, setSaveData] = useState(false);
   // Start with ONLY scene 0 mounted so initial page load fetches 1 image, not all 7.
   const [loadedIndices, setLoadedIndices] = useState<number[]>([0]);
+
+  useEffect(() => {
+    setSaveData(shouldConserveData());
+  }, []);
 
   const markLoaded = useCallback((indices: number[]) => {
     setLoadedIndices((prev) => {
@@ -54,10 +71,13 @@ export function CityBackdrop() {
       setDirection(delta);
       setIndex((current) => {
         const target = (current + delta + scenes.length) % scenes.length;
-        const ahead = (target + delta + scenes.length) % scenes.length;
-        const behind = (target - delta + scenes.length) % scenes.length;
-        // Preload target plus both neighbors immediately so rapid arrow flipping feels instant.
-        markLoaded(isManual ? [target, ahead, behind] : [target]);
+        // On manual navigation, preload target + single next slide in the same direction (skip prefetch on saveData).
+        if (isManual && !shouldConserveData()) {
+          const ahead = (target + delta + scenes.length) % scenes.length;
+          markLoaded([target, ahead]);
+        } else {
+          markLoaded([target]);
+        }
         return target;
       });
     },
@@ -105,22 +125,22 @@ export function CityBackdrop() {
     return () => document.removeEventListener("visibilitychange", onVisibilityChange);
   }, []);
 
-  // Warm both adjacent scenes 1.2s after each view so both left & right arrow switches are crisp.
+  // Warm ONLY the single next slide well after first paint (3.5s) — skipped when Save-Data is active.
   useEffect(() => {
+    if (saveData || paused || hidden) return;
     const nextIdx = (index + 1) % scenes.length;
-    const prevIdx = (index - 1 + scenes.length) % scenes.length;
     const timer = window.setTimeout(() => {
-      markLoaded([nextIdx, prevIdx]);
-    }, 1200);
+      markLoaded([nextIdx]);
+    }, 3500);
     return () => window.clearTimeout(timer);
-  }, [index, scenes.length, markLoaded]);
+  }, [index, scenes.length, markLoaded, saveData, paused, hidden]);
 
-  // Reset the interval whenever `index` changes manually so a scene you just picked stays put.
+  // Auto-advance every 9s (disabled under Save-Data / paused / background tab).
   useEffect(() => {
-    if (paused || hidden) return;
+    if (saveData || paused || hidden) return;
     const id = window.setInterval(nextAuto, INTERVAL_MS);
     return () => window.clearInterval(id);
-  }, [index, nextAuto, paused, hidden]);
+  }, [index, nextAuto, saveData, paused, hidden]);
 
   const active = scenes[index];
   const prevIdx = (index - 1 + scenes.length) % scenes.length;
@@ -137,7 +157,7 @@ export function CityBackdrop() {
           if (!loadedIndices.includes(i)) return null;
           const isActive = i === index;
           const isHero = i === 0;
-          const avifSrcSet = `${asset(`/scenes/${scene.slug}-1920.avif`)} 1920w, ${asset(`/scenes/${scene.slug}-3840.avif`)} 3840w`;
+          const avifSrcSet = `${asset(`/scenes/${scene.slug}-1280.avif`)} 1280w, ${asset(`/scenes/${scene.slug}-1920.avif`)} 1920w, ${asset(`/scenes/${scene.slug}-3840.avif`)} 3840w`;
           const webpSrcSet = `${asset(`/scenes/${scene.slug}-1280.webp`)} 1280w, ${asset(`/scenes/${scene.slug}-1920.webp`)} 1920w, ${asset(`/scenes/${scene.slug}-3840.webp`)} 3840w`;
 
           return (
@@ -177,7 +197,9 @@ export function CityBackdrop() {
             type="button"
             className={s.navBtn}
             onClick={prevManual}
-            onMouseEnter={() => markLoaded([prevIdx])}
+            onMouseEnter={() => {
+              if (!saveData) markLoaded([prevIdx]);
+            }}
             aria-label={`Previous location: ${scenes[prevIdx].landmark}, ${scenes[prevIdx].city}`}
             title="Previous location (←)"
           >
@@ -198,7 +220,9 @@ export function CityBackdrop() {
             type="button"
             className={s.navBtn}
             onClick={nextManual}
-            onMouseEnter={() => markLoaded([nextIdx])}
+            onMouseEnter={() => {
+              if (!saveData) markLoaded([nextIdx]);
+            }}
             aria-label={`Next location: ${scenes[nextIdx].landmark}, ${scenes[nextIdx].city}`}
             title="Next location (→)"
           >

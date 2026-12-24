@@ -4,13 +4,13 @@
   flex-direction: column;
 }
 
+/* Paint profile immediately on frame 0 so the tagline LCP element never waits on opacity animation */
 .profile {
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
   margin-bottom: 22px;
-  animation: stagger-in 240ms var(--ease-out) backwards;
 }
 
 .avatarWrap {
@@ -48,10 +48,13 @@
 
 .tagline {
   margin-top: 6px;
-  font-size: 0.91rem;
+  max-width: 36ch;
+  font-size: clamp(0.84rem, 3.6vw, 0.91rem);
+  line-height: 1.4;
+  text-wrap: balance;
   color: var(--ink-2);
   letter-spacing: 0;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.25);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.4);
 }
 
 .socials {

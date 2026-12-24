@@ -7,9 +7,9 @@
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
-  --ink: rgba(255, 255, 255, 0.96);
-  --ink-2: rgba(255, 255, 255, 0.74);
-  --ink-3: rgba(255, 255, 255, 0.52);
+  --ink: rgba(255, 255, 255, 0.97);
+  --ink-2: rgba(255, 255, 255, 0.84);
+  --ink-3: rgba(255, 255, 255, 0.62);
   --ring: rgba(255, 255, 255, 0.85);
 
   color-scheme: dark;
@@ -148,4 +148,46 @@ img {
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+/* Standalone 404 styles so `/` never preloads `/writing/` CSS */
+.not-found {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.not-found-title {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 2.5rem;
+  line-height: 1;
+  color: #ffffff;
+}
+
+.not-found-sub {
+  font-size: 0.94rem;
+  color: var(--ink-2);
+  margin-bottom: 10px;
+}
+
+.not-found-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 15px 10px 12px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  transition: transform 140ms var(--ease-out), background-color 150ms ease;
+}
+
+.not-found-link:active {
+  transform: scale(0.97);
 }

@@ -1,12 +1,39 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeftIcon } from "@/components/SocialIcons";
+import { site } from "@/content/site";
 import { formatDate, getPosts } from "@/lib/posts";
 import s from "./writing.module.css";
 
+const writingTitle = "Writing";
+const writingFullTitle = `${writingTitle} · ${site.name}`;
+const writingDescription = "Notes on software, AI, and building by Drew Meyer.";
+
 export const metadata: Metadata = {
-  title: "Writing",
-  description: "Notes and essays by Drew Meyer.",
+  title: writingTitle,
+  description: writingDescription,
+  alternates: { canonical: "/writing/" },
+  openGraph: {
+    title: writingFullTitle,
+    description: writingDescription,
+    url: "/writing/",
+    siteName: site.domain,
+    type: "website",
+    images: [
+      {
+        url: "/og.jpg",
+        width: 1200,
+        height: 630,
+        alt: writingFullTitle,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: writingFullTitle,
+    description: writingDescription,
+    images: ["/og.jpg"],
+  },
 };
 
 export default function WritingPage() {
@@ -34,7 +61,12 @@ export default function WritingPage() {
             <p className={s.emptyTitle}>First posts coming soon.</p>
             <p className={s.emptyHint}>
               Follow along on{" "}
-              <a href="https://x.com/drewku42" target="_blank" rel="noopener noreferrer">
+              <a
+                href="https://x.com/drewku42"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={s.inlineLink}
+              >
                 X
               </a>{" "}
               or{" "}
@@ -42,6 +74,7 @@ export default function WritingPage() {
                 href="https://www.instagram.com/drewmeyer.dev/"
                 target="_blank"
                 rel="noopener noreferrer"
+                className={s.inlineLink}
               >
                 Instagram
               </a>{" "}

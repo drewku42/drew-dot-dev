@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeftIcon } from "@/components/SocialIcons";
+import { site } from "@/content/site";
 import { formatDate, getPost, getPosts } from "@/lib/posts";
 import s from "../writing.module.css";
 
@@ -23,8 +24,31 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const post = getPost(slug);
-  if (!post) return { title: "Writing" };
-  return { title: post.title, description: post.description };
+  if (!post) {
+    return {
+      title: "Writing",
+      robots: { index: false, follow: false },
+    };
+  }
+  const fullTitle = `${post.title} · ${site.name}`;
+  return {
+    title: post.title,
+    description: post.description,
+    alternates: { canonical: `/writing/${slug}/` },
+    openGraph: {
+      title: fullTitle,
+      description: post.description,
+      url: `/writing/${slug}/`,
+      type: "article",
+      images: [{ url: "/og.jpg", width: 1200, height: 630, alt: fullTitle }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: fullTitle,
+      description: post.description,
+      images: ["/og.jpg"],
+    },
+  };
 }
 
 export default async function PostPage({

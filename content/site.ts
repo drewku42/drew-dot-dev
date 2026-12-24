@@ -20,8 +20,8 @@ export interface CityScene {
 export const site = {
   name: "Drew Meyer",
   domain: "drewmeyer.dev",
-  url: "https://drewmeyer.dev",
-  tagline: "2x AI startup engineer · Breaking down AI & tech",
+  url: "https://www.drewmeyer.dev",
+  tagline: "2x AI startup engineer · Breaking down AI\u00A0&\u00A0tech",
   description: "Drew Meyer — 2x AI startup engineer breaking down AI and tech.",
   avatarWebp: "/avatar.webp",
   avatarFallback: "/avatar.jpg",
