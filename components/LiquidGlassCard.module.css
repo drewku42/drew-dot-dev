@@ -24,13 +24,14 @@
     0 32px 80px -16px rgba(0, 0, 0, 0.56),
     0 12px 30px -10px rgba(0, 0, 0, 0.34);
 
-  /* Emil Kowalski: responsive < 350ms ease-out entrance starting from scale(0.97), never scale(0) */
+  /* Emil Kowalski: responsive < 350ms ease-out entrance starting from scale(0.97), never scale(0).
+     Opacity starts at 0.01 so the tagline LCP text is a valid first-paint candidate. */
   animation: card-enter 340ms var(--ease-out);
 }
 
 @keyframes card-enter {
   from {
-    opacity: 0;
+    opacity: 0.01;
     transform: translateY(8px) scale(0.975);
   }
   to {
@@ -123,6 +124,6 @@
 
 @keyframes fade-only {
   from {
-    opacity: 0;
+    opacity: 0.01;
   }
 }
