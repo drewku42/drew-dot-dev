@@ -19,13 +19,14 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  /* Emil Kowalski: subtle 2px blur masks route content swap so it reads as one fluid transformation */
+  /* Emil Kowalski: subtle 2px blur masks route content swap so it reads as one fluid transformation.
+     Opacity starts at 0.01 (not 0) so the homepage tagline can paint as LCP. */
   animation: view-enter 220ms var(--ease-out);
 }
 
 @keyframes view-enter {
   from {
-    opacity: 0;
+    opacity: 0.01;
     filter: blur(2px);
     transform: translateY(4px);
   }
@@ -47,7 +48,7 @@
 
 @keyframes view-fade {
   from {
-    opacity: 0;
+    opacity: 0.01;
   }
 }
 
