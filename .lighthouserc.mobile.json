@@ -23,7 +23,7 @@
     },
     "upload": {
       "target": "filesystem",
-      "outputDir": ".lighthouseci-mobile"
+      "outputDir": "lighthouse-reports/mobile"
     }
   }
 }

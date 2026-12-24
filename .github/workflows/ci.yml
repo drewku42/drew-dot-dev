@@ -49,20 +49,27 @@ jobs:
             const path = require("node:path");
             const lines = ["## Lighthouse CI Scores", "", "| Profile | Route | Perf | A11y | BP | SEO | CLS |", "| --- | --- | ---: | ---: | ---: | ---: | ---: |"];
             for (const profile of ["desktop", "mobile"]) {
-              const dir = `.lighthouseci-${profile}`;
+              const dir = path.join("lighthouse-reports", profile);
               const manifestPath = path.join(dir, "manifest.json");
               if (!fs.existsSync(manifestPath)) continue;
               const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
               for (const entry of manifest.filter((e) => e.isRepresentativeRun)) {
                 const urlPath = new URL(entry.url).pathname;
                 const s = entry.summary;
-                const lhr = JSON.parse(fs.readFileSync(entry.jsonPath, "utf8"));
-                const cls = lhr.audits["cumulative-layout-shift"]?.numericValue ?? 0;
+                const jsonFile = path.isAbsolute(entry.jsonPath)
+                  ? entry.jsonPath
+                  : path.join(dir, path.basename(entry.jsonPath));
+                const lhr = fs.existsSync(jsonFile) ? JSON.parse(fs.readFileSync(jsonFile, "utf8")) : null;
+                const cls = lhr?.audits?.["cumulative-layout-shift"]?.numericValue ?? 0;
                 const pct = (v) => Math.round((v ?? 0) * 100);
                 lines.push(`| ${profile} | \`${urlPath}\` | ${pct(s.performance)} | ${pct(s.accessibility)} | ${pct(s["best-practices"])} | ${pct(s.seo)} | ${cls.toFixed(3)} |`);
               }
             }
-            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join("\n") + "\n");
+            const md = lines.join("\n") + "\n";
+            console.log(md);
+            if (process.env.GITHUB_STEP_SUMMARY) {
+              fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
+            }
           '
 
       - name: Upload Lighthouse HTML reports
@@ -70,7 +77,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: lighthouse-reports
-          path: |
-            .lighthouseci-desktop
-            .lighthouseci-mobile
+          path: lighthouse-reports
           retention-days: 14

@@ -24,7 +24,7 @@
     },
     "upload": {
       "target": "filesystem",
-      "outputDir": ".lighthouseci-desktop"
+      "outputDir": "lighthouse-reports/desktop"
     }
   }
 }
