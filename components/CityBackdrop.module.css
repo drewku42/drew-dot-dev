@@ -1,0 +1,251 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background-color: #0e131b;
+  background-size: cover;
+  background-position: center;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-size: cover;
+  background-position: center;
+  transition: opacity 1500ms var(--ease-in-out);
+}
+
+.instant .slide {
+  transition-duration: 0ms;
+}
+
+.active {
+  opacity: 1;
+}
+
+.picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.015);
+  transition: transform 11000ms linear;
+}
+
+.active .photo {
+  transform: scale(1.065);
+}
+
+/* Soft cinematic vignette so white glass text stays luminous and readable over bright skies or snow */
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      75% 65% at 50% 48%,
+      rgba(8, 12, 18, 0.14) 0%,
+      rgba(8, 12, 18, 0.42) 100%
+    ),
+    linear-gradient(
+      to top,
+      rgba(6, 9, 14, 0.56) 0%,
+      rgba(6, 9, 14, 0.12) 28%,
+      transparent 55%
+    );
+}
+
+/* Floating liquid glass location switcher — fixed compact width for zero layout shift */
+.hud {
+  position: fixed;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(304px, calc(100vw - 28px));
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+  line-height: 1;
+}
+
+.pill {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(12, 16, 24, 0.54) 100%
+  );
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 12px 32px -8px rgba(0, 0, 0, 0.45);
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.navBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  flex-shrink: 0;
+  color: rgba(255, 255, 255, 0.78);
+  background-color: transparent;
+  transition:
+    transform 140ms var(--ease-out),
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.navBtn:active {
+  transform: scale(0.92);
+  transition-duration: 110ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .navBtn:hover {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.16);
+  }
+}
+
+.chevron {
+  width: 15px;
+  height: 15px;
+}
+
+.labelTrack {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0 2px;
+}
+
+.labelSwap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  max-width: 100%;
+  text-align: center;
+}
+
+.fromRight {
+  animation: caption-from-right 220ms var(--ease-out);
+}
+
+.fromLeft {
+  animation: caption-from-left 220ms var(--ease-out);
+}
+
+@keyframes caption-from-right {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+    transform: translateX(6px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: none;
+  }
+}
+
+@keyframes caption-from-left {
+  from {
+    opacity: 0;
+    filter: blur(2px);
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0px);
+    transform: none;
+  }
+}
+
+.landmark {
+  font-size: 0.8rem;
+  font-weight: 540;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+  color: #ffffff;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.city {
+  font-size: 0.7rem;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  color: rgba(255, 255, 255, 0.68);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide {
+    transition: opacity 320ms ease;
+  }
+  .photo,
+  .active .photo {
+    transform: none;
+    transition: none;
+  }
+  .fromRight,
+  .fromLeft {
+    animation: caption-fade 160ms ease;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .pill {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(18, 22, 30, 0.94);
+  }
+}
+
+@media (prefers-contrast: more) {
+  .pill {
+    background: rgba(12, 16, 24, 0.9);
+    border-color: rgba(255, 255, 255, 0.65);
+  }
+}
+
+@keyframes caption-fade {
+  from {
+    opacity: 0;
+  }
+}
